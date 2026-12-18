@@ -1,0 +1,20 @@
+id: 2557-java-class
+problem: 2557
+lang: [java]
+verdict: CE
+title: 클래스 이름이 Main 이 아님
+wrong: |
+  public class HelloWorld {
+    public static void main(String[] args) {
+      System.out.println("Hello World!");
+    }
+  }
+fix: |
+  public class Main {
+    public static void main(String[] args) {
+      System.out.println("Hello World!");
+    }
+  }
+why: BOJ 는 Java 제출을 Main.java 로 저장해 컴파일합니다. public 클래스 이름이 파일 이름과 다르면 컴파일 에러가 납니다.
+hints: [방향]
+source: curated

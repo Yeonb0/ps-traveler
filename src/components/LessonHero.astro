@@ -1,0 +1,44 @@
+---
+// 레슨 머리 : 문제 번호 · Class · 이 레슨에서 배우는 것
+interface Props {
+  problem: number;
+  title: string;
+  klass: number;
+  tier: string;
+  learn: string[];
+}
+const { problem, title, klass, tier, learn } = Astro.props;
+---
+<section class="hero">
+  <div class="crumb">Class {klass} · <span class="tier">{tier}</span></div>
+  <h1>
+    <span class="num">{problem}</span>
+    <span class="t">{title}</span>
+  </h1>
+  <a class="boj" href={`https://www.acmicpc.net/problem/${problem}`} target="_blank" rel="noopener">BOJ 에서 문제 보기 ↗</a>
+  <ul class="learn" aria-label="이 레슨에서 배우는 것">
+    {learn.map((x) => <li>{x}</li>)}
+  </ul>
+</section>
+
+<style>
+  .hero { padding: 2.2rem 0 1.4rem; animation: hero-in 700ms var(--ease-out) both; }
+  .crumb { color: var(--dim); font-size: 0.88rem; font-family: var(--font-point); }
+  .tier { color: #ad5600; background: rgba(173, 86, 0, 0.12); padding: 0.1rem 0.45rem; border-radius: 6px; }
+  h1 { margin: 0.4rem 0 0.6rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.9rem; }
+  .num {
+    font-family: var(--font-num); font-weight: 700; font-size: clamp(3rem, 9vw, 4.6rem); line-height: 1;
+    background: linear-gradient(135deg, var(--point), var(--primary) 70%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .t { font-size: clamp(1.4rem, 4vw, 2rem); }
+  .boj { font-size: 0.9rem; }
+  .learn { list-style: none; padding: 0; margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .learn li {
+    font-size: 0.84rem; padding: 0.3rem 0.75rem; border-radius: 999px;
+    border: 1px solid rgba(166, 136, 183, 0.45); color: var(--primary-soft);
+    background: rgba(103, 72, 130, 0.15);
+  }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+</style>

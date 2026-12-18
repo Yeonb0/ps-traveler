@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import LangBar from '../../components/LangBar.astro';
+import LessonHero from '../../components/LessonHero.astro';
+
+export async function getStaticPaths() {
+  const Lessons = import.meta.glob('/src/content/lessons/*/lesson.mdx', { eager: true }) as Record<string, any>;
+  return Object.entries(Lessons).map(([path, mod]) => ({
+    params: { id: path.split('/')[4] },
+    props: { mod },
+  }));
+}
+
+const { mod } = Astro.props;
+const Fm = mod.frontmatter;
+const Content = mod.default;
+---
+<Base title={`${Fm.problem} ${Fm.title}`}>
+  <LessonHero problem={Fm.problem} title={Fm.title} klass={Fm.class} tier={Fm.tier} learn={Fm.learn ?? []} />
+  <LangBar />
+  <article class="lesson-body">
+    <Content />
+  </article>
+</Base>

@@ -1,0 +1,13 @@
+id: 2557-case
+problem: 2557
+lang: [all]
+kind: output
+verdict: WA
+title: 대소문자 · 느낌표 하나 차이
+wrong: |
+  Hello world
+fix: |
+  Hello World!
+why: 채점기는 출력을 정답과 한 글자씩 그대로 비교합니다. w 와 W 는 다른 글자이고, 느낌표가 빠지면 글자 수부터 다릅니다.
+hints: [방향, 의심 줄]
+source: curated

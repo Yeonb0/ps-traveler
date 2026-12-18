@@ -1,0 +1,57 @@
+---
+// 완성 코드. 언어 탭에 맞는 코드만 보이고, 없는 언어는 준비 중 안내
+import { Code } from 'astro:components';
+import { Langs } from '../lib/langs';
+import { solutionsFor } from '../lib/lessons';
+
+interface Props {
+  problem: number;
+}
+const { problem } = Astro.props;
+const Codes = solutionsFor(problem);
+---
+<section class="solution keep-code reveal">
+  <h2>완성 코드</h2>
+  {Langs.map((l) => (
+    <div class="pane" data-lang-slot={l.id}>
+      <div class="bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="file">main.{l.ext}</span>
+        {Codes.has(l.id) && <button type="button" class="copy" data-copy={Codes.get(l.id)}>복사</button>}
+      </div>
+      {Codes.has(l.id) ? (
+        <Code code={Codes.get(l.id)!} lang={l.shiki as any} theme="github-dark-dimmed" />
+      ) : (
+        <p class="todo">{l.name} 코드는 아직 준비 중입니다.</p>
+      )}
+    </div>
+  ))}
+</section>
+
+<script>
+  document.addEventListener('click', async (e) => {
+    const B = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+    if (!B) return;
+    try {
+      await navigator.clipboard.writeText(B.dataset.copy ?? '');
+      B.textContent = '복사됨';
+      setTimeout(() => (B.textContent = '복사'), 1400);
+    } catch {}
+  });
+</script>
+
+<style>
+  .pane { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #22272e; box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.45); }
+  .bar { display: flex; align-items: center; gap: 0.7rem; padding: 0.45rem 0.8rem; background: #1d1d1d; border-bottom: 1px solid var(--line); }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .dots i:first-child { background: var(--primary); }
+  .file { font: 0.8rem var(--font-code); color: var(--dim); }
+  .copy {
+    margin-left: auto; font: 0.78rem var(--font-point); cursor: pointer;
+    color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 7px; padding: 0.2rem 0.6rem;
+  }
+  .copy:hover { border-color: var(--primary); }
+  .pane :global(pre) { margin: 0; border: 0; border-radius: 0; }
+  .todo { color: var(--dim); font-style: italic; padding: 1rem; margin: 0; }
+</style>

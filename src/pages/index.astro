@@ -1,0 +1,81 @@
+---
+// 홈 : Class 1 길 지도. 레슨이 있는 칸은 밝고, 준비 중인 칸은 흐리다
+import Base from '../layouts/Base.astro';
+
+const Lessons = import.meta.glob('/src/content/lessons/*/lesson.mdx', { eager: true }) as Record<string, any>;
+const Ready = new Set(Object.keys(Lessons).map((p) => Number(p.split('/')[4])));
+
+// 레슨 순서 (안) : 문제 목록은 solved.ac 에서 확인 후 확정
+const Path = [
+  { id: 2557, title: 'Hello World', topic: '출력' },
+  { id: 1000, title: 'A+B', topic: '입력' },
+  { id: 1001, title: 'A-B', topic: '사칙연산' },
+  { id: 10998, title: 'A×B', topic: '사칙연산' },
+  { id: 1008, title: 'A/B', topic: '실수 출력' },
+  { id: 0, title: '템플릿 · 매크로', topic: '나만의 시작 코드' },
+];
+---
+<Base title="Class 1">
+  <section class="intro">
+    <p class="eyebrow">Class 1</p>
+    <h1>첫 줄을 출력하는 데서<br />출발합니다</h1>
+    <p class="sub">solved.ac Class 를 한 문제씩 따라가며 입출력부터 STL 까지. 언어는 위에서 고르고, 사람들이 자주 미끄러지는 길도 함께 봅니다.</p>
+  </section>
+
+  <ol class="map">
+    <svg class="road" viewBox="0 0 100 600" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M50 0 C 90 60, 10 120, 50 180 S 90 300, 50 360 S 10 480, 50 600" />
+    </svg>
+    {Path.map((p, i) => {
+      const On = Ready.has(p.id);
+      const Inner = (
+        <>
+          <span class="no">{p.id || '★'}</span>
+          <span class="name">{p.title}</span>
+          <span class="topic">{p.topic}{On ? '' : ' · 준비 중'}</span>
+        </>
+      );
+      return (
+        <li class={`node reveal ${On ? 'on' : 'off'} ${i % 2 ? 'right' : 'left'}`}>
+          {On ? <a href={`/boj/${p.id}/`}>{Inner}</a> : <div>{Inner}</div>}
+        </li>
+      );
+    })}
+  </ol>
+</Base>
+
+<style>
+  .intro { padding: 3rem 0 1rem; animation: in 700ms var(--ease-out) both; }
+  .eyebrow { color: var(--point); font-family: var(--font-point); letter-spacing: 0.08em; margin: 0; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); margin: 0.3rem 0 0.8rem; }
+  .sub { color: #c8c8c8; max-width: 34rem; }
+  .map { position: relative; list-style: none; padding: 1rem 0 2rem; margin: 2rem auto 0; max-width: 34rem; display: grid; gap: 1.4rem; }
+  .road { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .road path {
+    fill: none; stroke: var(--primary); stroke-width: 0.6; stroke-dasharray: 2 2.5; opacity: 0.55;
+    vector-effect: non-scaling-stroke; stroke-width: 2;
+  }
+  .node { width: 62%; }
+  .node.left { justify-self: start; }
+  .node.right { justify-self: end; }
+  .node a, .node div {
+    display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; align-items: center;
+    padding: 0.85rem 1rem; border-radius: 14px; text-decoration: none; color: var(--fg);
+    border: 1px solid var(--line); background: rgba(32, 32, 32, 0.92);
+    box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.45);
+    transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+  .no { grid-row: span 2; font-family: var(--font-num); font-weight: 700; font-size: 1.6rem; color: var(--primary); }
+  .name { font-family: var(--font-point); }
+  .topic { font-size: 0.8rem; color: var(--dim); }
+  .on a { border-color: var(--primary); }
+  .on .no { color: var(--point); }
+  .on a:hover { transform: translateY(-3px); border-color: var(--point); }
+  .off div > * { opacity: 0.45; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 560px) { .node { width: 82%; } }
+  @media (prefers-reduced-motion: reduce) {
+    .intro { animation: none; }
+    .node a, .node div { transition: none; }
+  }
+</style>

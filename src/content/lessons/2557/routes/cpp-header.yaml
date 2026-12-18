@@ -1,0 +1,23 @@
+id: 2557-cpp-header
+problem: 2557
+lang: [cpp]
+verdict: CE
+title: iostream 을 include 하지 않음
+wrong: |
+  using namespace std;
+
+  int main() {
+    cout << "Hello World!" << '\n';
+    return 0;
+  }
+fix: |
+  #include <iostream>
+  using namespace std;
+
+  int main() {
+    cout << "Hello World!" << '\n';
+    return 0;
+  }
+why: cout 은 <iostream> 헤더에 선언되어 있습니다. 헤더 없이 쓰면 컴파일러가 cout 이 무엇인지 모릅니다.
+hints: [방향, 의심 줄]
+source: curated

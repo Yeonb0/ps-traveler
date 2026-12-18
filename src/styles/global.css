@@ -1,0 +1,105 @@
+/* 사이트 공통 토큰 : yeonbora-site 팔레트 (src/viz/shared/palette.ts Role) 와 같은 값 */
+:root {
+  --bg: #1a1a1a;
+  --bg-2: #202020;
+  --bg-3: #282828;
+  --line: #3a3a3a;
+  --fg: #e0e0e0;
+  --dim: #8a8a8a;
+  --primary: #a688b7;
+  --primary-deep: #674882;
+  --primary-soft: #a096b9;
+  --point: #ffd94d;
+  --navy: #2f6e9b;
+  --navy-text: #a8d4ea;
+  --ok: #8fd19e;
+  --bad: #ff8a8a;
+  --warn: #ffd94d;
+
+  --font-base: 'NanumSquare', system-ui, sans-serif;
+  --font-point: 'NanumSquareNeoBold', 'NanumSquareNeo', system-ui, sans-serif;
+  --font-num: 'Elice Digital Baeum', 'NanumSquare', system-ui, sans-serif;
+  --font-code: 'Elice Digital Coding', ui-monospace, 'D2Coding', Consolas, monospace;
+
+  /* motion.ts 의 EaseOut · EaseInOut 과 같은 곡선 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16.5px/1.8 var(--font-base);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 무대 격자 : 아주 옅은 아이소메트릭 격자, 가장자리로 갈수록 흐림 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(30deg, rgba(166, 136, 183, 0.07) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(150deg, rgba(166, 136, 183, 0.07) 0 1px, transparent 1px 34px);
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 70%);
+}
+
+a { color: var(--primary); text-underline-offset: 3px; }
+a:hover { color: var(--point); }
+
+h1, h2, h3 { font-family: var(--font-point); line-height: 1.35; }
+h2 { margin-top: 3rem; font-size: 1.45rem; }
+h2::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem; height: 0.5rem; margin-right: 0.6rem;
+  background: var(--primary);
+  transform: rotate(45deg) translateY(-0.15rem);
+}
+
+code, pre, kbd, samp { font-family: var(--font-code); }
+:not(pre) > code {
+  font-size: 0.9em;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  color: var(--navy-text);
+}
+pre {
+  padding: 1rem 1.1rem;
+  border-radius: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* 스크롤하면 떠오르는 블록 (Reveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+}
+.reveal.shown { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* 코드만 모드 : 레슨 본문에서 keep-code 가 아닌 블록을 숨긴다 */
+html[data-mode='code'] .lesson-body > :not(.keep-code) { display: none; }
+
+/* 예전 이름 호환 */
+:root { --accent: var(--primary); --text: var(--fg); --muted: var(--dim); }

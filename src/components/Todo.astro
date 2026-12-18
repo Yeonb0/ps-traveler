@@ -1,0 +1,14 @@
+---
+// 관리자님이 글을 채울 자리 표시. 글이 들어오면 지운다
+---
+<div class="todo"><span>✍️ 작성 자리</span><slot /></div>
+
+<style>
+  .todo {
+    margin: 1.2rem 0; padding: 0.8rem 1rem;
+    border: 1.5px dashed rgba(255, 217, 77, 0.45); border-radius: 10px;
+    color: #d8d0a8; font-size: 0.92rem; background: rgba(255, 217, 77, 0.04);
+  }
+  span { display: block; font-family: var(--font-point); color: var(--point); font-size: 0.8rem; margin-bottom: 0.2rem; }
+  .todo :global(p) { margin: 0.2rem 0; }
+</style>

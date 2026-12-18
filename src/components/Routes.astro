@@ -1,0 +1,135 @@
+---
+// 흔한 오답 Route. 고른 언어에 해당하는 Route 와 언어 공통 (all) Route 만 보인다
+// 위쪽 트레일 : 제출 → 판정 → 힌트 → 고침 → AC 를 한 줄 길로 그리고, 화면에 들어오면 걸어간다
+import { Code } from 'astro:components';
+import { Langs } from '../lib/langs';
+import { routesFor } from '../lib/lessons';
+
+interface Props {
+  problem: number;
+}
+const { problem } = Astro.props;
+const Items = routesFor(problem);
+const shikiOf = (ids: string[]) => Langs.find((l) => ids.includes(l.id))?.shiki ?? 'plaintext';
+const langNames = (ids: string[]) =>
+  ids.includes('all') ? '모든 언어' : ids.map((id) => Langs.find((l) => l.id === id)?.name ?? id).join(', ');
+const HintNames = ['① 방향', '② 의심 줄', '③ 반례'];
+
+function stops(r: (typeof Items)[number]) {
+  const Stops: { label: string; kind: 'submit' | 'bad' | 'hint' | 'fix' | 'ac' }[] = [
+    { label: '제출', kind: 'submit' },
+    { label: r.verdict, kind: 'bad' },
+  ];
+  (r.hints ?? []).forEach((h, i) => Stops.push({ label: HintNames[i] ?? h, kind: 'hint' }));
+  Stops.push({ label: '고침', kind: 'fix' }, { label: 'AC', kind: 'ac' });
+  return Stops;
+}
+---
+<section class="routes keep-code">
+  <h2>자주 밟는 오답 Route</h2>
+  <p class="lead">PS Trail 로 모은 풀이 기록에서, 같은 자리에서 미끄러진 길을 모았습니다.</p>
+  {Items.length === 0 && <p class="empty">아직 모인 Route 가 없습니다.</p>}
+  {Items.map((r) => {
+    const S = stops(r);
+    return (
+      <article class="route reveal" data-verdict={r.verdict} data-lang-slot={r.lang.join(' ')} style={`--n: ${S.length}`}>
+        <header>
+          <strong>{r.title}</strong>
+          <span class="meta">
+            {langNames(r.lang)}
+            {r.seen ? ` · ${r.seen}번 기록됨` : ''}
+            {r.source === 'pstrail' ? ' · PS Trail' : ' · 직접 정리'}
+          </span>
+        </header>
+
+        <ol class="trail" aria-label="풀이 경로">
+          <span class="track" aria-hidden="true"><span class="walked"></span></span>
+          {S.map((s, i) => (
+            <li class={`stop k-${s.kind}`} style={`--i: ${i}`}>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="label">{s.label}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div class="flow">
+          <div class="step wrong">
+            <div class="cap"><span class={`badge ${r.verdict === 'CE' ? 'warn' : 'bad'}`}>{r.verdict}</span> {r.kind === 'output' ? '처음 낸 출력' : '처음 낸 코드'}</div>
+            <Code code={r.wrong.replace(/\s+$/, '')} lang={shikiOf(r.lang) as any} theme="github-dark-dimmed" />
+          </div>
+          <div class="step fix">
+            <div class="cap"><span class="badge ac">AC</span> {r.kind === 'output' ? '고친 출력' : '고친 코드'}</div>
+            <Code code={r.fix.replace(/\s+$/, '')} lang={shikiOf(r.lang) as any} theme="github-dark-dimmed" />
+          </div>
+        </div>
+        <p class="why">{r.why}</p>
+      </article>
+    );
+  })}
+</section>
+
+<style>
+  .lead { color: var(--dim); margin-top: -0.4rem; }
+  .route {
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 1rem 1.15rem 0.6rem; margin: 1.4rem 0; background: rgba(32, 32, 32, 0.9);
+  }
+  .route header { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: baseline; }
+  .route strong { font-family: var(--font-point); font-size: 1.05rem; }
+  .meta { color: var(--dim); font-size: 0.84rem; }
+
+  /* 트레일 */
+  .trail {
+    position: relative; list-style: none; padding: 0; margin: 1.1rem 0 1.2rem;
+    display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  }
+  .track {
+    position: absolute; top: 9px; height: 2px;
+    left: calc(50% / var(--n)); right: calc(50% / var(--n));
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px);
+  }
+  .walked {
+    position: absolute; inset: 0; background: var(--primary);
+    transform: scaleX(0); transform-origin: left;
+  }
+  .stop { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; position: relative; }
+  .dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #222; border: 1.2px solid var(--line);
+  }
+  .label { font-size: 0.78rem; color: var(--dim); font-family: var(--font-point); text-align: center; }
+
+  /* 화면에 들어오면 길을 따라 걸어감 : 선은 scaleX, 점은 지나갈 때 색만 바뀜 */
+  .route.shown .walked { transform: scaleX(1); transition: transform 1400ms var(--ease-in-out) 200ms; }
+  .route.shown .dot, .route.shown .label {
+    transition: background-color 260ms var(--ease-out), border-color 260ms var(--ease-out), color 260ms var(--ease-out);
+    transition-delay: calc(200ms + 1400ms * var(--i) / (var(--n) - 1));
+  }
+  .route.shown .k-submit .dot { background: var(--primary-deep); border-color: var(--primary); }
+  .route.shown .k-bad .dot { background: rgba(255, 138, 138, 0.25); border-color: var(--bad); }
+  .route.shown .k-bad .label { color: var(--bad); }
+  .route.shown[data-verdict="CE"] .k-bad .dot { background: rgba(255, 217, 77, 0.2); border-color: var(--warn); }
+  .route.shown[data-verdict="CE"] .k-bad .label { color: var(--warn); }
+  .route.shown .k-hint .dot { background: rgba(47, 110, 155, 0.35); border: 1.2px dashed var(--navy-text); }
+  .route.shown .k-hint .label { color: var(--navy-text); }
+  .route.shown .k-fix .dot { background: var(--primary-deep); border-color: var(--primary); }
+  .route.shown .k-ac .dot { background: var(--point); border-color: var(--point); box-shadow: 0 0 0 5px rgba(255, 217, 77, 0.15); }
+  .route.shown .k-ac .label { color: var(--point); }
+
+  .flow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .cap { font-size: 0.82rem; color: var(--dim); margin-bottom: 0.35rem; display: flex; gap: 0.45rem; align-items: center; }
+  .badge { font: 700 0.72rem/1 var(--font-code); padding: 0.28rem 0.45rem; border-radius: 5px; color: #1a1a1a; }
+  .badge.bad { background: var(--bad); }
+  .badge.ac { background: var(--ok); }
+  .badge.warn { background: var(--warn); }
+  .flow :global(pre) { margin: 0; font-size: 0.85rem; }
+  .wrong :global(pre) { border-color: rgba(255, 138, 138, 0.45); }
+  .fix :global(pre) { border-color: rgba(143, 209, 158, 0.45); }
+  .why { margin: 0.8rem 0 0.4rem; }
+  .empty { color: var(--dim); }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .walked { transform: scaleX(1); }
+    .route.shown .walked, .route.shown .dot, .route.shown .label { transition: none; }
+  }
+</style>

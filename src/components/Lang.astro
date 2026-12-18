@@ -1,0 +1,36 @@
+---
+// 특정 언어에서만 보이는 블록. id 는 공백으로 여러 개 가능 (예 : "cpp c")
+import { Langs } from '../lib/langs';
+
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const Names = id.split(/\s+/).map((x) => Langs.find((l) => l.id === x)?.name ?? x);
+---
+<div class="lang-slot" data-lang-slot={id}>
+  <span class="tag">{Names.join(' · ')}</span>
+  <slot />
+</div>
+
+<style>
+  .lang-slot {
+    position: relative;
+    margin: 1.4rem 0;
+    padding: 0.9rem 1.1rem 0.4rem;
+    background: linear-gradient(90deg, rgba(103, 72, 130, 0.22), rgba(103, 72, 130, 0.04));
+    border: 1px solid rgba(166, 136, 183, 0.35);
+    border-radius: 10px;
+    animation: slot-in 320ms var(--ease-out);
+  }
+  .tag {
+    position: absolute; top: -0.7rem; left: 0.9rem;
+    font: 700 0.72rem/1 var(--font-code);
+    padding: 0.3rem 0.55rem; border-radius: 999px;
+    background: var(--primary); color: #1a1a1a;
+    box-shadow: 2.5px 2.5px 0 rgba(0, 0, 0, 0.45);
+  }
+  .lang-slot :global(p:first-of-type) { margin-top: 0.3rem; }
+  @keyframes slot-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .lang-slot { animation: none; } }
+</style>

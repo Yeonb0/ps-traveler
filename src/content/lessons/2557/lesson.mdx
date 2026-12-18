@@ -1,0 +1,106 @@
+---
+problem: 2557
+title: Hello World
+class: 1
+tier: Bronze V
+learn: [프로그램의 뼈대, 표준 출력, 줄바꿈, 채점기가 답을 비교하는 방식]
+---
+import Lang from '../../../components/Lang.astro';
+import Todo from '../../../components/Todo.astro';
+import Solution from '../../../components/Solution.astro';
+import Routes from '../../../components/Routes.astro';
+import JudgeCompare from '../../../viz/judge-compare/JudgeCompare.tsx';
+
+{/* 공통 글은 그냥 쓰고, 언어마다 달라지는 부분만 <Lang id="..."> 로 감싼다 */}
+
+## 문제 한 줄 요약
+
+<Todo>
+`Hello World!` 를 출력하는 문제. 첫 레슨이므로 "제출하면 무슨 일이 일어나는가" 부터 짚는다.
+</Todo>
+
+## 채점기는 출력을 어떻게 볼까
+
+<Todo>
+채점기가 내 출력과 정답을 한 글자씩 비교한다는 설명. 아래 시각화가 그 과정을 보여 준다.
+</Todo>
+
+<JudgeCompare
+  client:visible
+  answer={"Hello World!\n"}
+  cases={[
+    { label: '정답 출력', output: 'Hello World!\n' },
+    { label: '소문자 w', output: 'Hello world!\n' },
+    { label: '느낌표 빠짐', output: 'Hello World\n' },
+  ]}
+/>
+
+## 프로그램의 뼈대
+
+<Todo>
+모든 언어에 공통인 이야기 : 프로그램은 어디서 시작하는가 (진입점).
+</Todo>
+
+<Lang id="cpp">
+<Todo>
+`#include <iostream>`, `using namespace std;`, `int main()` 과 `return 0;`
+</Todo>
+</Lang>
+
+<Lang id="py">
+<Todo>
+파이썬은 파일 맨 위에서부터 그냥 실행된다. main 함수가 따로 필요 없다.
+</Todo>
+</Lang>
+
+<Lang id="java">
+<Todo>
+BOJ 에서는 클래스 이름이 반드시 `Main` 이어야 한다. `public static void main(String[] args)`
+</Todo>
+</Lang>
+
+<Lang id="c">
+<Todo>
+`#include <stdio.h>` 와 `int main(void)`
+</Todo>
+</Lang>
+
+## 출력하고 줄 바꾸기
+
+<Todo>
+공통 : 줄바꿈 문자 `\n` 이 무엇인지. 끝의 줄바꿈은 BOJ 가 무시한다는 것.
+</Todo>
+
+<Lang id="cpp">
+<Todo>
+`cout << ... << '\n'` 과 `endl` 의 차이 (endl 은 버퍼를 비워 느리다).
+</Todo>
+</Lang>
+
+<Lang id="py">
+<Todo>
+`print` 는 끝에 줄바꿈을 자동으로 붙인다. `end=''` 로 바꿀 수 있다.
+</Todo>
+</Lang>
+
+<Lang id="java">
+<Todo>
+`System.out.println` 과 `System.out.print` 의 차이.
+</Todo>
+</Lang>
+
+<Lang id="c">
+<Todo>
+`printf` 는 줄바꿈을 직접 써야 한다.
+</Todo>
+</Lang>
+
+<Solution problem={2557} />
+
+<Routes problem={2557} />
+
+## 다음 레슨
+
+<Todo>
+1000 A+B : 이번에는 입력을 받는다.
+</Todo>
